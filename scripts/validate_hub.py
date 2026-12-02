@@ -7,6 +7,8 @@ Exits 0 on success, 1 on any inconsistency. No third-party deps.
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -48,6 +50,14 @@ def main() -> int:
     # shebang sanity for install.sh (full syntax is checked by `bash -n` in CI)
     if not sh.startswith("#!/usr/bin/env bash"):
         errors.append("install.sh missing bash shebang")
+
+    # --help must work when piped into bash, the documented way to run it
+    bash = shutil.which("bash")
+    if bash:
+        res = subprocess.run([bash, "-s", "--", "--help"], input=sh,
+                             capture_output=True, text=True)
+        if res.returncode != 0 or "--codex" not in res.stdout:
+            errors.append(f"install.sh --help fails when piped: {res.stderr.strip()}")
 
     # the README's skill-count badge should match
     m = re.search(r"skills-(\d+)-green", readme)

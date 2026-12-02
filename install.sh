@@ -6,12 +6,22 @@
 #   --dir <path>     install into a custom skills directory
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Install the Viprasol Agent Skills into your agent's skills directory.
+  curl -fsSL https://raw.githubusercontent.com/Viprasol-Tech/viprasol-agent-skills/main/install.sh | bash -s -- [options]
+Options:
+  --codex          install into ~/.codex/skills
+  --dir <path>     install into a custom skills directory
+EOF
+}
+
 DEST="${HOME}/.claude/skills"
 while [ $# -gt 0 ]; do
   case "$1" in
     --codex) DEST="${HOME}/.codex/skills" ;;
     --dir) DEST="${2:?--dir needs a path}"; shift ;;
-    -h|--help) grep '^#' "$0" | cut -c3-; exit 0 ;;
+    -h|--help) usage; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 1 ;;
   esac
   shift
